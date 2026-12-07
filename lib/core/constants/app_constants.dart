@@ -1,7 +1,7 @@
 class AppConstants {
   AppConstants._();
 
-  static const String appName = 'Mini Product Catalog';
+  static const String appName = 'Product Catalog';
 
   static const int pageSize = 20;
 

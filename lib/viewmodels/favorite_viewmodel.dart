@@ -3,29 +3,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/product_model.dart';
 import '../repositories/favorite_repository.dart';
 
+final favoriteUpdatingProvider =
+    NotifierProvider<FavoriteUpdatingNotifier, bool>(
+  FavoriteUpdatingNotifier.new,
+);
+
+class FavoriteUpdatingNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setUpdating(bool value) {
+    state = value;
+  }
+}
+
 final favoriteViewModelProvider =
     AsyncNotifierProvider<
         FavoriteViewModel,
         List<ProductModel>>(
   FavoriteViewModel.new,
+  retry: (retryCount, error) => null,
 );
 
 final isFavoriteProvider =
-    Provider.family<bool, int>((ref, productId) {
-  final favorites = ref.watch(
-    favoriteViewModelProvider,
-  );
+    Provider.autoDispose.family<bool, int>(
+  (ref, productId) {
+    final favorites = ref.watch(
+      favoriteViewModelProvider,
+    );
 
-  return favorites.asData?.value.any(
-        (product) => product.id == productId,
-      ) ??
-      false;
-});
+    return favorites.asData?.value.any(
+          (product) => product.id == productId,
+        ) ??
+        false;
+  },
+);
 
 class FavoriteViewModel
     extends AsyncNotifier<List<ProductModel>> {
-  bool _isUpdating = false;
-
   @override
   Future<List<ProductModel>> build() async {
     final repository = ref.watch(
@@ -34,43 +49,52 @@ class FavoriteViewModel
 
     final products = await repository.getFavorites();
 
-    return List.unmodifiable(products);
+    return List<ProductModel>.unmodifiable(products);
   }
 
   Future<void> toggleFavorite(
     ProductModel product,
   ) async {
-    if (_isUpdating || state.isLoading) return;
+    if (ref.read(favoriteUpdatingProvider)) {
+      throw StateError(
+        'Favori işlemi zaten devam ediyor.',
+      );
+    }
 
     final currentFavorites = state.asData?.value;
 
-    if (currentFavorites == null) return;
+    if (currentFavorites == null) {
+      throw StateError(
+        'Favori listesi henüz hazır değil.',
+      );
+    }
 
-    _isUpdating = true;
+    final updatingNotifier = ref.read(
+      favoriteUpdatingProvider.notifier,
+    );
 
     final repository = ref.read(
       favoriteRepositoryProvider,
     );
 
-    final updatedFavorites =
-        List<ProductModel>.of(currentFavorites);
-
-    final alreadyExists = updatedFavorites.any(
-      (item) => item.id == product.id,
-    );
-
-    if (alreadyExists) {
-      updatedFavorites.removeWhere(
-        (item) => item.id == product.id,
-      );
-    } else {
-      updatedFavorites.add(product);
-    }
-
-    state = const AsyncLoading<List<ProductModel>>()
-        .copyWithPrevious(state);
+    updatingNotifier.setUpdating(true);
 
     try {
+      final updatedFavorites =
+          List<ProductModel>.of(currentFavorites);
+
+      final alreadyExists = updatedFavorites.any(
+        (item) => item.id == product.id,
+      );
+
+      if (alreadyExists) {
+        updatedFavorites.removeWhere(
+          (item) => item.id == product.id,
+        );
+      } else {
+        updatedFavorites.add(product);
+      }
+
       await repository.saveFavorites(
         updatedFavorites,
       );
@@ -78,16 +102,14 @@ class FavoriteViewModel
       if (!ref.mounted) return;
 
       state = AsyncData(
-        List.unmodifiable(updatedFavorites),
+        List<ProductModel>.unmodifiable(
+          updatedFavorites,
+        ),
       );
-    } catch (error) {
-      if (ref.mounted) {
-        state = AsyncData(currentFavorites);
-      }
-
-      rethrow;
     } finally {
-      _isUpdating = false;
+      if (ref.mounted) {
+        updatingNotifier.setUpdating(false);
+      }
     }
   }
 }

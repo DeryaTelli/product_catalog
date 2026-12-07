@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:product_catalog/views/products_detail/product_detail.view.dart';
+
 import '../../models/product_model.dart';
 import '../../viewmodels/favorite_viewmodel.dart';
 import '../../widgets/common/custom_empty.dart';
@@ -12,21 +13,14 @@ class FavoritesView extends ConsumerWidget {
   const FavoritesView({super.key});
 
   @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    final favoritesAsync = ref.watch(
-      favoriteViewModelProvider,
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final favoritesAsync = ref.watch(favoriteViewModelProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Favoriler',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
       ),
@@ -34,19 +28,14 @@ class FavoritesView extends ConsumerWidget {
         bottom: false,
         child: favoritesAsync.when(
           loading: () {
-            return const CustomLoading(
-              message: 'Favoriler yükleniyor...',
-            );
+            return const CustomLoading(message: 'Favoriler yükleniyor...');
           },
 
           error: (error, stackTrace) {
             return CustomError(
-              message:
-                  'Favoriler yüklenemedi. Lütfen tekrar deneyin.',
+              message: 'Favoriler yüklenemedi. Lütfen tekrar deneyin.',
               onRetry: () {
-                ref.invalidate(
-                  favoriteViewModelProvider,
-                );
+                ref.invalidate(favoriteViewModelProvider);
               },
             );
           },
@@ -86,9 +75,7 @@ class FavoritesView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            16, 8, 16, 16,
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Text(
             '${products.length} kayıtlı ürün',
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -99,9 +86,7 @@ class FavoritesView extends ConsumerWidget {
 
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-              16, 0, 16, 16,
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
 
             itemCount: products.length,
 
@@ -122,6 +107,7 @@ class FavoritesView extends ConsumerWidget {
                       builder: (context) {
                         return ProductDetailView(
                           product: product,
+                          productId: product.id,
                         );
                       },
                     ),
@@ -131,11 +117,7 @@ class FavoritesView extends ConsumerWidget {
                 onRemove: isUpdating
                     ? null
                     : () {
-                        _removeFavorite(
-                          context,
-                          ref,
-                          product,
-                        );
+                        _removeFavorite(context, ref, product);
                       },
               );
             },
@@ -160,9 +142,7 @@ class FavoritesView extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Ürün favorilerden çıkarıldı.'),
-          ),
+          const SnackBar(content: Text('Ürün favorilerden çıkarıldı.')),
         );
     } catch (error) {
       if (!context.mounted) return;
@@ -170,11 +150,7 @@ class FavoritesView extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Favori işlemi gerçekleştirilemedi.',
-            ),
-          ),
+          const SnackBar(content: Text('Favori işlemi gerçekleştirilemedi.')),
         );
     }
   }

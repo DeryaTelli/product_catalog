@@ -1,32 +1,54 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/utils/app_exception.dart';
 import '../../models/product_model.dart';
 import '../../viewmodels/favorite_viewmodel.dart';
+import '../../viewmodels/product_detail_viewmodel.dart';
+import '../../widgets/common/custom_error.dart';
+import '../../widgets/common/custom_loading.dart';
 import '../../widgets/favorites/favorite_button.dart';
 import '../../widgets/product_detail/product_detail_info.dart';
 import '../../widgets/product_detail/product_image_slider.dart';
 
 class ProductDetailView extends ConsumerWidget {
-  final ProductModel product;
+  final int productId;
 
-  const ProductDetailView({super.key, required this.product});
-
-  int get productId => product.id;
+  const ProductDetailView({
+    super.key,
+    required this.productId, required ProductModel product,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final favoritesAsync = ref.watch(favoriteViewModelProvider);
+  Widget build(
+    BuildContext context,
+    WidgetRef ref,
+  ) {
+    final productAsync = ref.watch(
+      productDetailViewModelProvider(productId),
+    );
 
-    final isFavorite = ref.watch(isFavoriteProvider(product.id));
+    final favoritesAsync = ref.watch(
+      favoriteViewModelProvider,
+    );
+
+    final isUpdatingFavorite = ref.watch(
+      favoriteUpdatingProvider,
+    );
+
+    final isFavorite = ref.watch(
+      isFavoriteProvider(productId),
+    );
+
+    final product = productAsync.asData?.value;
 
     final canToggleFavorite =
-        favoritesAsync.hasValue &&
-        !favoritesAsync.isLoading &&
-        !favoritesAsync.hasError;
+        product != null &&
+        favoritesAsync.asData != null &&
+        !isUpdatingFavorite;
 
     final VoidCallback? onToggle = canToggleFavorite
         ? () {
-            _toggleFavorite(context, ref);
+            _toggleFavorite(context, ref, product);
           }
         : null;
 
@@ -36,7 +58,10 @@ class ProductDetailView extends ConsumerWidget {
         centerTitle: true,
 
         actions: [
-          FavoriteButton(isFavorite: isFavorite, onPressed: onToggle),
+          FavoriteButton(
+            isFavorite: isFavorite,
+            onPressed: onToggle,
+          ),
 
           const SizedBox(width: 8),
         ],
@@ -44,38 +69,84 @@ class ProductDetailView extends ConsumerWidget {
 
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 650),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ProductImageSlider(
-                    key: ValueKey(product.id),
-                    images: product.images,
-                    thumbnail: product.thumbnail,
+        child: productAsync.when(
+          loading: () {
+            return const CustomLoading(
+              message: 'Ürün detayları yükleniyor...',
+            );
+          },
+
+          error: (error, stackTrace) {
+            return CustomError(
+              message: AppException.messageOf(error),
+              onRetry: () {
+                ref.invalidate(
+                  productDetailViewModelProvider(
+                    productId,
                   ),
+                );
+              },
+            );
+          },
 
-                  const SizedBox(height: 24),
-
-                  ProductDetailInfo(product: product),
-
-                  const SizedBox(height: 24),
-                ],
-              ),
-            ),
-          ),
+          data: (product) {
+            return _buildProductContent(product);
+          },
         ),
       ),
 
-      bottomNavigationBar: _buildBottomBar(context, isFavorite, onToggle),
+      bottomNavigationBar: product == null
+          ? null
+          : _buildBottomBar(
+              context,
+              isFavorite,
+              onToggle,
+            ),
     );
   }
 
-  Future<void> _toggleFavorite(BuildContext context, WidgetRef ref) async {
-    final wasFavorite = ref.read(isFavoriteProvider(product.id));
+  Widget _buildProductContent(
+    ProductModel product,
+  ) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: 650,
+          ),
+          child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.stretch,
+            children: [
+              ProductImageSlider(
+                key: ValueKey(product.id),
+                images: product.images,
+                thumbnail: product.thumbnail,
+              ),
+
+              const SizedBox(height: 24),
+
+              ProductDetailInfo(
+                product: product,
+              ),
+
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleFavorite(
+    BuildContext context,
+    WidgetRef ref,
+    ProductModel product,
+  ) async {
+    final wasFavorite = ref.read(
+      isFavoriteProvider(product.id),
+    );
 
     try {
       await ref
@@ -95,13 +166,17 @@ class ProductDetailView extends ConsumerWidget {
             ),
           ),
         );
-    } catch (error) {
+    } catch (_) {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Favori işlemi gerçekleştirilemedi.')),
+          const SnackBar(
+            content: Text(
+              'Favori işlemi gerçekleştirilemedi.',
+            ),
+          ),
         );
     }
   }
@@ -116,16 +191,24 @@ class ProductDetailView extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
+        border: Border(
+          top: BorderSide(
+            color: colorScheme.outlineVariant,
+          ),
+        ),
       ),
 
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.all(16),
+
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 650),
+            constraints: const BoxConstraints(
+              maxWidth: 650,
+            ),
+
             child: SizedBox(
               width: double.infinity,
               height: 54,
@@ -140,7 +223,9 @@ class ProductDetailView extends ConsumerWidget {
                 ),
 
                 label: Text(
-                  isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle',
+                  isFavorite
+                      ? 'Favorilerden çıkar'
+                      : 'Favorilere ekle',
                 ),
 
                 style: FilledButton.styleFrom(
