@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:product_catalog/views/products_detail/product_detail.view.dart';
+
 import '../../models/product_model.dart';
 import '../../widgets/products/product_card.dart';
 import '../../widgets/products/product_search_bar.dart';
@@ -8,13 +9,11 @@ class ProductListView extends StatefulWidget {
   const ProductListView({super.key});
 
   @override
-  State<ProductListView> createState() =>
-      _ProductListViewState();
+  State<ProductListView> createState() => _ProductListViewState();
 }
 
 class _ProductListViewState extends State<ProductListView> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
 
@@ -29,8 +28,7 @@ class _ProductListViewState extends State<ProductListView> {
       discountPercentage: 10.48,
       stock: 50,
       category: 'beauty',
-      thumbnail:
-          'https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp',
+      thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp',
       images: [],
     ),
     ProductModel(
@@ -41,8 +39,7 @@ class _ProductListViewState extends State<ProductListView> {
       discountPercentage: 5.5,
       stock: 32,
       category: 'beauty',
-      thumbnail:
-          'https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp',
+      thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp',
       images: [],
     ),
     ProductModel(
@@ -53,8 +50,7 @@ class _ProductListViewState extends State<ProductListView> {
       discountPercentage: 8.0,
       stock: 40,
       category: 'beauty',
-      thumbnail:
-          'https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp',
+      thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp',
       images: [],
     ),
     ProductModel(
@@ -65,8 +61,7 @@ class _ProductListViewState extends State<ProductListView> {
       discountPercentage: 6.0,
       stock: 60,
       category: 'beauty',
-      thumbnail:
-          'https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp',
+      thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp',
       images: [],
     ),
   ];
@@ -96,9 +91,7 @@ class _ProductListViewState extends State<ProductListView> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) {
-          return ProductDetailView(
-            productId: product.id,
-          );
+          return ProductDetailView(product: product);
         },
       ),
     );
@@ -119,9 +112,7 @@ class _ProductListViewState extends State<ProductListView> {
       appBar: AppBar(
         title: const Text(
           'Ürünler',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
       ),
@@ -132,9 +123,7 @@ class _ProductListViewState extends State<ProductListView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                16, 8, 16, 0,
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(
                 'Beğendiğin ürünleri keşfet.',
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -146,9 +135,7 @@ class _ProductListViewState extends State<ProductListView> {
             const SizedBox(height: 16),
 
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: ProductSearchBar(
                 controller: _searchController,
                 onChanged: _onSearchChanged,
@@ -159,9 +146,7 @@ class _ProductListViewState extends State<ProductListView> {
             const SizedBox(height: 16),
 
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 '${products.length} ürün',
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -183,9 +168,7 @@ class _ProductListViewState extends State<ProductListView> {
     );
   }
 
-  Widget _buildProductGrid(
-    List<ProductModel> products,
-  ) {
+  Widget _buildProductGrid(List<ProductModel> products) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -203,13 +186,9 @@ class _ProductListViewState extends State<ProductListView> {
         }
 
         return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(
-            16, 0, 16, 16,
-          ),
-          keyboardDismissBehavior:
-              ScrollViewKeyboardDismissBehavior.onDrag,
-          gridDelegate:
-              SliverGridDelegateWithFixedCrossAxisCount(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
@@ -251,10 +230,7 @@ class _ProductListViewState extends State<ProductListView> {
 
             const SizedBox(height: 16),
 
-            Text(
-              'Ürün bulunamadı',
-              style: theme.textTheme.titleMedium,
-            ),
+            Text('Ürün bulunamadı', style: theme.textTheme.titleMedium),
 
             const SizedBox(height: 8),
 
