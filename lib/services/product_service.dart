@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../core/constants/api_constants.dart';
 import '../core/constants/app_constants.dart';
 import '../core/utils/app_exception.dart';
@@ -44,7 +45,7 @@ class ProductService {
 
   Future<Map<String, dynamic>> searchProducts({
     required String query,
-    int limit = 0,
+    int limit = AppConstants.pageSize,
     int skip = 0,
     CancelToken? cancelToken,
   }) {
@@ -59,13 +60,61 @@ class ProductService {
     );
   }
 
+  Future<Map<String, dynamic>> getProductsByCategory({
+    required String category,
+    int limit = AppConstants.pageSize,
+    int skip = 0,
+    CancelToken? cancelToken,
+  }) {
+    return _getJson(
+      ApiConstants.productsByCategory(category),
+      queryParameters: {
+        'limit': limit,
+        'skip': skip,
+      },
+      cancelToken: cancelToken,
+    );
+  }
+
+  Future<List<dynamic>> getCategories({
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        ApiConstants.categories,
+        cancelToken: cancelToken,
+      );
+
+      final data = response.data;
+
+      if (data == null) {
+        throw const AppException(
+          'Kategori bilgileri alınamadı.',
+        );
+      }
+
+      return data;
+    } on DioException catch (error) {
+      throw AppException.fromDioException(error);
+    } on TypeError {
+      throw const AppException(
+        'Kategori verileri geçersiz.',
+      );
+    } on FormatException {
+      throw const AppException(
+        'Kategori verileri okunamadı.',
+      );
+    }
+  }
+
   Future<Map<String, dynamic>> _getJson(
     String path, {
     Map<String, dynamic>? queryParameters,
     CancelToken? cancelToken,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response =
+          await _dio.get<Map<String, dynamic>>(
         path,
         queryParameters: queryParameters,
         cancelToken: cancelToken,
@@ -82,13 +131,13 @@ class ProductService {
       return data;
     } on DioException catch (error) {
       throw AppException.fromDioException(error);
-    } on FormatException {
-      throw const AppException(
-        'Sunucudan geçersiz veri alındı.',
-      );
     } on TypeError {
       throw const AppException(
         'Sunucudan beklenmeyen veri alındı.',
+      );
+    } on FormatException {
+      throw const AppException(
+        'Sunucudan geçersiz veri alındı.',
       );
     }
   }
