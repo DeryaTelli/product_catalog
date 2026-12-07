@@ -1,18 +1,20 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:product_catalog/views/products_detail/product_detail.view.dart';
 
+import '../../viewmodels/favorite_viewmodel.dart';
 import '../../models/product_model.dart';
 import '../../widgets/products/product_card.dart';
 import '../../widgets/products/product_search_bar.dart';
 
-class ProductListView extends StatefulWidget {
+class ProductListView extends ConsumerStatefulWidget {
   const ProductListView({super.key});
 
   @override
-  State<ProductListView> createState() => _ProductListViewState();
+  ConsumerState<ProductListView> createState() => _ProductListViewState();
 }
 
-class _ProductListViewState extends State<ProductListView> {
+class _ProductListViewState extends ConsumerState<ProductListView> {
   final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
@@ -80,6 +82,22 @@ class _ProductListViewState extends State<ProductListView> {
     });
   }
 
+  Future<void> _toggleFavorite(ProductModel product) async {
+    try {
+      await ref
+          .read(favoriteViewModelProvider.notifier)
+          .toggleFavorite(product);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Favori işlemi gerçekleştirilemedi.')),
+        );
+    }
+  }
+
   void _clearSearch() {
     _searchController.clear();
     _onSearchChanged('');
@@ -107,6 +125,15 @@ class _ProductListViewState extends State<ProductListView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final products = _filteredProducts;
+    final favoritesAsync = ref.watch(favoriteViewModelProvider);
+
+    final favoriteIds =
+        favoritesAsync.value?.map((product) => product.id).toSet() ?? <int>{};
+
+    final canToggleFavorite =
+        favoritesAsync.hasValue &&
+        !favoritesAsync.isLoading &&
+        !favoritesAsync.hasError;
 
     return Scaffold(
       appBar: AppBar(
@@ -160,7 +187,7 @@ class _ProductListViewState extends State<ProductListView> {
             Expanded(
               child: products.isEmpty
                   ? _buildEmptyView(context)
-                  : _buildProductGrid(products),
+                  : _buildProductGrid(products, favoriteIds, canToggleFavorite),
             ),
           ],
         ),
@@ -168,7 +195,11 @@ class _ProductListViewState extends State<ProductListView> {
     );
   }
 
-  Widget _buildProductGrid(List<ProductModel> products) {
+  Widget _buildProductGrid(
+    List<ProductModel> products,
+    Set<int> favoriteIds,
+    bool canToggleFavorite,
+  ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -187,7 +218,9 @@ class _ProductListViewState extends State<ProductListView> {
 
         return GridView.builder(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 12,
@@ -202,10 +235,20 @@ class _ProductListViewState extends State<ProductListView> {
 
             return ProductCard(
               key: ValueKey(product.id),
+
               product: product,
+
+              isFavorite: favoriteIds.contains(product.id),
+
               onTap: () {
                 _openProductDetail(product);
               },
+
+              onFavoriteTap: canToggleFavorite
+                  ? () {
+                      _toggleFavorite(product);
+                    }
+                  : null,
             );
           },
         );
