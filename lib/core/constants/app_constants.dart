@@ -14,4 +14,5 @@ class AppConstants {
   static const Duration receiveTimeout = Duration(seconds: 15);
 
   static const String favoritesStorageKey = 'favorite_products';
+  static const String themeStorageKey = 'theme_mode';
 }

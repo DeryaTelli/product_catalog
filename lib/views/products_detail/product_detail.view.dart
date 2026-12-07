@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/extensions/context_extensions.dart';
+import '../../core/localization/app_strings.dart';
 import '../../core/utils/app_exception.dart';
 import '../../models/product_model.dart';
 import '../../viewmodels/favorite_viewmodel.dart';
@@ -15,7 +18,7 @@ class ProductDetailView extends ConsumerWidget {
 
   const ProductDetailView({
     super.key,
-    required this.productId, required ProductModel product,
+    required this.productId,
   });
 
   @override
@@ -44,25 +47,30 @@ class ProductDetailView extends ConsumerWidget {
     final canToggleFavorite =
         product != null &&
         favoritesAsync.asData != null &&
+        !favoritesAsync.isLoading &&
         !isUpdatingFavorite;
 
     final VoidCallback? onToggle = canToggleFavorite
         ? () {
-            _toggleFavorite(context, ref, product);
+            _toggleFavorite(
+              context,
+              ref,
+              product,
+            );
           }
         : null;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ürün Detayı'),
+        title: const Text(
+          AppStrings.productDetail,
+        ),
         centerTitle: true,
-
         actions: [
           FavoriteButton(
             isFavorite: isFavorite,
             onPressed: onToggle,
           ),
-
           const SizedBox(width: 8),
         ],
       ),
@@ -72,10 +80,9 @@ class ProductDetailView extends ConsumerWidget {
         child: productAsync.when(
           loading: () {
             return const CustomLoading(
-              message: 'Ürün detayları yükleniyor...',
+              message: AppStrings.productDetailLoading,
             );
           },
-
           error: (error, stackTrace) {
             return CustomError(
               message: AppException.messageOf(error),
@@ -88,7 +95,6 @@ class ProductDetailView extends ConsumerWidget {
               },
             );
           },
-
           data: (product) {
             return _buildProductContent(product);
           },
@@ -98,13 +104,14 @@ class ProductDetailView extends ConsumerWidget {
       bottomNavigationBar: product == null
           ? null
           : _buildBottomBar(
-              context,
-              isFavorite,
-              onToggle,
+              context: context,
+              isFavorite: isFavorite,
+              onToggle: onToggle,
             ),
     );
   }
 
+  // Product content
   Widget _buildProductContent(
     ProductModel product,
   ) {
@@ -139,6 +146,7 @@ class ProductDetailView extends ConsumerWidget {
     );
   }
 
+  // Favorite operation
   Future<void> _toggleFavorite(
     BuildContext context,
     WidgetRef ref,
@@ -155,38 +163,27 @@ class ProductDetailView extends ConsumerWidget {
 
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              wasFavorite
-                  ? 'Ürün favorilerden çıkarıldı.'
-                  : 'Ürün favorilere eklendi.',
-            ),
-          ),
-        );
+      context.showSnackBar(
+        wasFavorite
+            ? AppStrings.favoriteRemoved
+            : AppStrings.favoriteAdded,
+      );
     } catch (_) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Favori işlemi gerçekleştirilemedi.',
-            ),
-          ),
-        );
+      context.showSnackBar(
+        AppStrings.favoriteOperationError,
+      );
     }
   }
 
-  Widget _buildBottomBar(
-    BuildContext context,
-    bool isFavorite,
-    VoidCallback? onToggle,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
+  // Bottom favorite button
+  Widget _buildBottomBar({
+    required BuildContext context,
+    required bool isFavorite,
+    required VoidCallback? onToggle,
+  }) {
+    final colorScheme = context.colorScheme;
 
     return Container(
       decoration: BoxDecoration(
@@ -197,22 +194,18 @@ class ProductDetailView extends ConsumerWidget {
           ),
         ),
       ),
-
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.all(16),
-
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               maxWidth: 650,
             ),
-
             child: SizedBox(
               width: double.infinity,
               height: 54,
-
               child: FilledButton.icon(
                 onPressed: onToggle,
 
@@ -224,8 +217,8 @@ class ProductDetailView extends ConsumerWidget {
 
                 label: Text(
                   isFavorite
-                      ? 'Favorilerden çıkar'
-                      : 'Favorilere ekle',
+                      ? AppStrings.removeFromFavorites
+                      : AppStrings.addToFavorites,
                 ),
 
                 style: FilledButton.styleFrom(

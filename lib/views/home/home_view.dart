@@ -1,48 +1,49 @@
 import 'package:material_ui/material_ui.dart';
-import '../products/product_list_view.dart';
-import '../favorites/favorites_view.dart';
+import 'package:go_router/go_router.dart';
 
-class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+import '../../core/extensions/context_extensions.dart';
+import '../../core/localization/app_strings.dart';
 
-  @override
-  State<HomeView> createState() => _HomeViewState();
-}
+class HomeView extends StatelessWidget {
+  final StatefulNavigationShell navigationShell;
 
-class _HomeViewState extends State<HomeView> {
-  int _selectedIndex = 0;
+  const HomeView({
+    super.key,
+    required this.navigationShell,
+  });
 
-  final List<Widget> _pages = const [
-    ProductListView(),
-    FavoritesView(),
-  ];
+  void _onDestinationSelected(
+    BuildContext context,
+    int index,
+  ) {
+    context.hideKeyboard();
 
-  void _onDestinationSelected(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    navigationShell.goBranch(
+      index,
+      initialLocation:
+          index == navigationShell.currentIndex,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
-      ),
+      body: navigationShell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _onDestinationSelected,
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (index) {
+          _onDestinationSelected(context, index);
+        },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.grid_view_outlined),
             selectedIcon: Icon(Icons.grid_view_rounded),
-            label: 'Ürünler',
+            label: AppStrings.products,
           ),
           NavigationDestination(
-            icon: Icon(Icons.favorite_border),
-            selectedIcon: Icon(Icons.favorite),
-            label: 'Favoriler',
+            icon: Icon(Icons.favorite_border_rounded),
+            selectedIcon: Icon(Icons.favorite_rounded),
+            label: AppStrings.favorites,
           ),
         ],
       ),

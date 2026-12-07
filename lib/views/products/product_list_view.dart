@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:product_catalog/views/products_detail/product_detail.view.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/routes/app_routers.dart';
 import '../../core/utils/app_exception.dart';
 import '../../models/product_list_state.dart';
 import '../../models/product_model.dart';
@@ -144,14 +145,9 @@ class _ProductListViewState
   void _openProductDetail(ProductModel product) {
     FocusScope.of(context).unfocus();
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) {
-          return ProductDetailView(
-            productId: product.id, product: product,
-          );
-        },
-      ),
+    context.pushNamed(
+      AppRoutes.productDetailName,
+      pathParameters: {AppRoutes.productIdParam: product.id.toString()},
     );
   }
 
