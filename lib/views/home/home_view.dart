@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-
 import '../../core/extensions/context_extensions.dart';
 import '../../core/localization/app_strings.dart';
 
