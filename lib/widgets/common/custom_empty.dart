@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:product_catalog/core/theme/app_colors.dart';
 
 class CustomEmpty extends StatelessWidget {
   final IconData icon;
@@ -30,18 +31,10 @@ class CustomEmpty extends StatelessWidget {
             Container(
               width: 100,
               height: 100,
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                size: 48,
-                color: colorScheme.onPrimaryContainer,
-              ),
+              child: Icon(icon, size: 48, color: AppColors.primarySeed),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 2),
 
             Text(
               title,
@@ -64,11 +57,6 @@ class CustomEmpty extends StatelessWidget {
 
             if (buttonText != null && onPressed != null) ...[
               const SizedBox(height: 24),
-
-              FilledButton(
-                onPressed: onPressed,
-                child: Text(buttonText!),
-              ),
             ],
           ],
         ),

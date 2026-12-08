@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:product_catalog/widgets/favorites/favorite_button.dart';
+import '../../core/theme/app_colors.dart';
 import '../../models/product_model.dart';
 import '../common/custom_network_image.dart';
+
 
 class ProductCard extends StatelessWidget {
   final ProductModel product;
@@ -19,25 +22,42 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Card(
       margin: EdgeInsets.zero,
-      elevation: 0,
+      elevation: 1,
       clipBehavior: Clip.antiAlias,
-      color: colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
+
+      color: isDark
+          ? AppColors.darkCardBackground
+          : AppColors.lightCardBackground,
+
+      shadowColor: Colors.black.withValues(
+        alpha: isDark ? 0.15 : 0.06,
+      ),
+
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
+
         side: BorderSide(
-          color: colorScheme.outlineVariant,
+          color: isDark
+              ? AppColors.darkCardBorder
+              : AppColors.lightCardBorder,
+          width: 0.8,
         ),
       ),
+
       child: InkWell(
         onTap: onTap,
+
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(8),
+
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+
             children: [
               Expanded(
                 child: _buildProductImage(context),
@@ -45,37 +65,7 @@ class ProductCard extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              Text(
-                product.category
-                    .replaceAll('-', ' ')
-                    .toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-
-              const SizedBox(height: 4),
-
-              Text(
-                product.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                '\$${product.price.toStringAsFixed(2)}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              _buildProductInfo(context),
             ],
           ),
         ),
@@ -83,47 +73,112 @@ class ProductCard extends StatelessWidget {
     );
   }
 
+  // Product Image
   Widget _buildProductImage(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
 
     return Stack(
       fit: StackFit.expand,
+
       children: [
-        Container(
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.all(8),
-          child: CustomNetworkImage(
-            imageUrl: product.thumbnail,
-            fit: BoxFit.contain,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+
+          child: Container(
+            color: isDark
+                ? AppColors.darkProductImage
+                : AppColors.lightProductImage,
+
+            padding: const EdgeInsets.all(6),
+
+            child: CustomNetworkImage(
+              imageUrl: product.thumbnail,
+              fit: BoxFit.contain,
+            ),
           ),
         ),
 
         Positioned(
-          top: 4,
-          right: 4,
-          child: Material(
-            color: colorScheme.surface,
-            shape: const CircleBorder(),
-            child: IconButton(
-              tooltip: isFavorite
-                  ? 'Favorilerden çıkar'
-                  : 'Favorilere ekle',
-              onPressed: onFavoriteTap,
-              icon: Icon(
-                isFavorite
-                    ? Icons.favorite
-                    : Icons.favorite_border,
-                color: isFavorite
-                    ? colorScheme.error
-                    : colorScheme.onSurfaceVariant,
-              ),
-            ),
+          top: 0,
+          right: 0,
+
+          child: FavoriteButton(
+            isFavorite: isFavorite,
+            onPressed: onFavoriteTap,
+            iconSize: 18,
+            backgroundSize: 32,
+            showBackground: true,
           ),
         ),
       ],
+    );
+  }
+
+  // Product Information
+  Widget _buildProductInfo(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          // Category
+          Text(
+            product.category
+                .replaceAll('-', ' ')
+                .toUpperCase(),
+
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 10,
+              letterSpacing: 0.6,
+              fontWeight: FontWeight.w500,
+
+              color: isDark
+                  ? AppColors.darkProductCategory
+                  : AppColors.lightProductCategory,
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+          // Product Title
+          Text(
+            product.title,
+
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontSize: 14,
+              height: 1.3,
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          // Product Price
+          Text(
+            '\$${product.price.toStringAsFixed(2)}',
+
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: colorScheme.primary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

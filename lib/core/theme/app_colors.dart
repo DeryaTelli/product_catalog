@@ -31,7 +31,30 @@ class AppColors {
   // Warning Colors
   static const Color lightWarning = Color(0xFF9A6700);
   static const Color darkWarning = Color(0xFFFFD166);
+  // Product Card Background
+  static const Color lightCardBackground = Color(0xFFFFFFFF);
+  static const Color darkCardBackground = Color(0xFF1E1E22);
 
+  // Product Image Background
+  static const Color lightProductImage = Color(0xFFF5F5F7);
+  static const Color darkProductImage = Color(0xFF29292E);
+
+  // Product Card Border
+  static const Color lightCardBorder = Color(0xFFE8E8EC);
+  static const Color darkCardBorder = Color(0xFF303036);
+
+  // Product Category Text
+  static const Color lightProductCategory = Color(0xFF85858C);
+  static const Color darkProductCategory = Color(0xFFAAAAAF);
+
+  // Favorite Button Background
+  static const Color lightFavoriteBackground = Color(0xFFFFFFFF);
+  static const Color darkFavoriteBackground = Color(0xFF38383E);
+
+  // Favorite Button Icon
+  static const Color lightFavoriteIcon = Color(0xFF444448);
+  static const Color darkFavoriteIcon = Color(0xFFFFFFFF);
+  
   // Primary Gradient
   static const LinearGradient primaryButtonGradient = LinearGradient(
     colors: [Color(0xFFFEC380), Color(0xFFFEA033), Color(0xFFFE8800)],
