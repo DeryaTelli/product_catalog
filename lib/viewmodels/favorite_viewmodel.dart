@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../models/product_model.dart';
 import '../repositories/favorite_repository.dart';
 
@@ -18,9 +17,7 @@ class FavoriteUpdatingNotifier extends Notifier<bool> {
 }
 
 final favoriteViewModelProvider =
-    AsyncNotifierProvider<
-        FavoriteViewModel,
-        List<ProductModel>>(
+    AsyncNotifierProvider<FavoriteViewModel, List<ProductModel>>(
   FavoriteViewModel.new,
   retry: (retryCount, error) => null,
 );
@@ -28,9 +25,7 @@ final favoriteViewModelProvider =
 final isFavoriteProvider =
     Provider.autoDispose.family<bool, int>(
   (ref, productId) {
-    final favorites = ref.watch(
-      favoriteViewModelProvider,
-    );
+    final favorites = ref.watch(favoriteViewModelProvider);
 
     return favorites.asData?.value.any(
           (product) => product.id == productId,
@@ -41,6 +36,7 @@ final isFavoriteProvider =
 
 class FavoriteViewModel
     extends AsyncNotifier<List<ProductModel>> {
+
   @override
   Future<List<ProductModel>> build() async {
     final repository = ref.watch(
@@ -52,8 +48,35 @@ class FavoriteViewModel
     return List<ProductModel>.unmodifiable(products);
   }
 
-  Future<void> toggleFavorite(
-    ProductModel product,
+  // Add or remove favorite
+  Future<void> toggleFavorite(ProductModel product) {
+    return _updateFavorites((favorites) {
+      final alreadyExists = favorites.any(
+        (item) => item.id == product.id,
+      );
+
+      if (alreadyExists) {
+        favorites.removeWhere(
+          (item) => item.id == product.id,
+        );
+      } else {
+        favorites.add(product);
+      }
+    });
+  }
+
+  // Remove favorite
+  Future<void> removeFavorite(int productId) {
+    return _updateFavorites((favorites) {
+      favorites.removeWhere(
+        (item) => item.id == productId,
+      );
+    });
+  }
+
+  // Common favorite update operation
+  Future<void> _updateFavorites(
+    void Function(List<ProductModel>) update,
   ) async {
     if (ref.read(favoriteUpdatingProvider)) {
       throw StateError(
@@ -83,17 +106,7 @@ class FavoriteViewModel
       final updatedFavorites =
           List<ProductModel>.of(currentFavorites);
 
-      final alreadyExists = updatedFavorites.any(
-        (item) => item.id == product.id,
-      );
-
-      if (alreadyExists) {
-        updatedFavorites.removeWhere(
-          (item) => item.id == product.id,
-        );
-      } else {
-        updatedFavorites.add(product);
-      }
+      update(updatedFavorites);
 
       await repository.saveFavorites(
         updatedFavorites,
