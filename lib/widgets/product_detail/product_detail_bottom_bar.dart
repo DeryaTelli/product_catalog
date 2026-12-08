@@ -1,68 +1,78 @@
 import 'package:material_ui/material_ui.dart';
-import '../../core/extensions/context_extensions.dart';
+
 import '../../core/localization/app_strings.dart';
+import '../../core/theme/app_colors.dart';
 
 class ProductDetailBottomBar extends StatelessWidget {
-  const ProductDetailBottomBar({
-    super.key,
-    required this.isFavorite,
-    required this.onToggle,
-  });
+  final VoidCallback onPurchase;
 
-  final bool isFavorite;
-  final VoidCallback? onToggle;
+  const ProductDetailBottomBar({super.key, required this.onPurchase});
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: isDark
+            ? AppColors.darkCardBackground
+            : AppColors.lightCardBackground,
+
         border: Border(
           top: BorderSide(
-            color: colorScheme.outlineVariant,
+            color: isDark
+                ? AppColors.darkCardBorder
+                : AppColors.lightCardBorder,
           ),
         ),
+
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
+
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.all(16),
+
+        minimum: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+
         child: Center(
           heightFactor: 1,
+
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 650,
-            ),
+            constraints: const BoxConstraints(maxWidth: 650),
+
             child: SizedBox(
               width: double.infinity,
               height: 54,
+
               child: FilledButton.icon(
-                onPressed: onToggle,
+                onPressed: onPurchase,
 
-                icon: Icon(
-                  isFavorite
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                ),
+                icon: const Icon(Icons.shopping_bag_outlined, size: 22),
 
-                label: Text(
-                  isFavorite
-                      ? AppStrings.removeFromFavorites
-                      : AppStrings.addToFavorites,
-                ),
+                label: const Text(AppStrings.buyNow),
 
                 style: FilledButton.styleFrom(
-                  backgroundColor: isFavorite
-                      ? colorScheme.errorContainer
-                      : colorScheme.primary,
+                  backgroundColor: colorScheme.primary,
 
-                  foregroundColor: isFavorite
-                      ? colorScheme.onErrorContainer
-                      : colorScheme.onPrimary,
+                  foregroundColor: AppColors.darkTextColor,
+
+                  elevation: 0,
+
+                  textStyle: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
 
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(28),
                   ),
                 ),
               ),

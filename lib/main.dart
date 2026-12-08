@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:product_catalog/core/routes/app_routers.dart';
+
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'viewmodels/theme_viewmodel.dart';
@@ -32,8 +34,9 @@ class MiniProductCatalogApp extends ConsumerWidget {
     );
 
     final themeMode =
-        themeAsync.asData?.value ??
-        ThemeMode.system;
+        themeAsync.asData?.value == ThemeMode.dark
+            ? ThemeMode.dark
+            : ThemeMode.light;
 
     return MaterialApp.router(
       title: AppConstants.appName,

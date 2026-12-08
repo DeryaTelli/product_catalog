@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/extensions/context_extensions.dart';
 import '../../core/localization/app_strings.dart';
 import '../../viewmodels/theme_viewmodel.dart';
+
+import 'custom_result_dialog.dart';
 
 class ThemeModeButton extends ConsumerWidget {
   const ThemeModeButton({super.key});
@@ -13,6 +14,9 @@ class ThemeModeButton extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     final themeAsync = ref.watch(
       themeViewModelProvider,
     );
@@ -22,123 +26,90 @@ class ThemeModeButton extends ConsumerWidget {
     );
 
     final currentMode =
-        themeAsync.asData?.value ??
-        ThemeMode.system;
+        themeAsync.asData?.value ?? ThemeMode.light;
+
+    final isDark = currentMode == ThemeMode.dark;
 
     final isBusy =
         themeAsync.isLoading || isUpdating;
 
-    if (isBusy) {
-      return const SizedBox(
-        width: 48,
+    return Tooltip(
+      message: isDark
+          ? AppStrings.lightTheme
+          : AppStrings.darkTheme,
+
+      child: SizedBox(
+        width: 64,
+
         child: Center(
-          child: SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
+          child: Switch(
+            value: isDark,
+
+            onChanged: isBusy
+                ? null
+                : (value) => _onThemeChanged(
+                      context,
+                      ref,
+                      value,
+                    ),
+
+            activeTrackColor: colorScheme.primary,
+            activeThumbColor: Colors.white,
+
+            inactiveTrackColor: const Color(0xFFE5E5EA),
+            inactiveThumbColor: Colors.white,
+
+            trackOutlineColor:
+                const WidgetStatePropertyAll(
+              Colors.transparent,
+            ),
+
+            thumbIcon:
+                WidgetStateProperty.resolveWith<Icon?>(
+              (states) {
+                final selected = states.contains(
+                  WidgetState.selected,
+                );
+
+                return Icon(
+                  selected
+                      ? Icons.dark_mode_rounded
+                      : Icons.light_mode_rounded,
+
+                  size: 16,
+
+                  color: selected
+                      ? colorScheme.primary
+                      : const Color(0xFF838383),
+                );
+              },
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Future<void> _onThemeChanged(
+    BuildContext context,
+    WidgetRef ref,
+    bool isDark,
+  ) async {
+    try {
+      await ref
+          .read(themeViewModelProvider.notifier)
+          .setDarkMode(isDark);
+    } catch (_) {
+      if (!context.mounted) return;
+
+      await CustomResultDialog.show(
+        context,
+        title: AppStrings.operationFailed,
+        description: AppStrings.themeSaveError,
+        fallbackIcon: Icons.error_outline_rounded,
+        fallbackIconColor:
+            Theme.of(context).colorScheme.error,
       );
-    }
-
-    return PopupMenuButton<ThemeMode>(
-      tooltip: AppStrings.theme,
-
-      icon: Icon(
-        themeAsync.hasError
-            ? Icons.warning_amber_rounded
-            : _getIcon(currentMode),
-      ),
-
-      onSelected: (mode) async {
-        try {
-          await ref
-              .read(themeViewModelProvider.notifier)
-              .setThemeMode(mode);
-        } catch (_) {
-          if (!context.mounted) return;
-
-          context.showSnackBar(
-            AppStrings.themeSaveError,
-          );
-        }
-      },
-
-      itemBuilder: (context) {
-        return [
-          if (themeAsync.hasError)
-            const PopupMenuItem<ThemeMode>(
-              enabled: false,
-              child: Text(
-                AppStrings.themeLoadError,
-              ),
-            ),
-
-          _buildMenuItem(
-            mode: ThemeMode.system,
-            currentMode: currentMode,
-            title: AppStrings.systemTheme,
-            icon: Icons.settings_brightness_outlined,
-          ),
-
-          _buildMenuItem(
-            mode: ThemeMode.light,
-            currentMode: currentMode,
-            title: AppStrings.lightTheme,
-            icon: Icons.light_mode_outlined,
-          ),
-
-          _buildMenuItem(
-            mode: ThemeMode.dark,
-            currentMode: currentMode,
-            title: AppStrings.darkTheme,
-            icon: Icons.dark_mode_outlined,
-          ),
-        ];
-      },
-    );
-  }
-
-  PopupMenuItem<ThemeMode> _buildMenuItem({
-    required ThemeMode mode,
-    required ThemeMode currentMode,
-    required String title,
-    required IconData icon,
-  }) {
-    return PopupMenuItem<ThemeMode>(
-      value: mode,
-      child: Row(
-        children: [
-          Icon(icon, size: 22),
-
-          const SizedBox(width: 12),
-
-          Expanded(
-            child: Text(title),
-          ),
-
-          if (currentMode == mode)
-            const Icon(
-              Icons.check_rounded,
-              size: 18,
-            ),
-        ],
-      ),
-    );
-  }
-
-  IconData _getIcon(ThemeMode mode) {
-    switch (mode) {
-      case ThemeMode.system:
-        return Icons.settings_brightness_outlined;
-
-      case ThemeMode.light:
-        return Icons.light_mode_outlined;
-
-      case ThemeMode.dark:
-        return Icons.dark_mode_outlined;
     }
   }
 }

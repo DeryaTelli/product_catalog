@@ -54,6 +54,9 @@ class AppColors {
   // Favorite Button Icon
   static const Color lightFavoriteIcon = Color(0xFF444448);
   static const Color darkFavoriteIcon = Color(0xFFFFFFFF);
+
+  // Purchase Button
+static const Color purchaseButtonForeground = Color(0xFF1B1B1B);
   
   // Primary Gradient
   static const LinearGradient primaryButtonGradient = LinearGradient(

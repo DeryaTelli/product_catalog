@@ -57,7 +57,6 @@ class AppTheme {
         actionsIconTheme: IconThemeData(color: colorScheme.primary, size: 24),
       ),
 
-      // Custom Back Button
       actionIconTheme: ActionIconThemeData(
         backButtonIconBuilder: (context) => Icon(
           Icons.arrow_back_ios_new_rounded,
@@ -107,7 +106,6 @@ class AppTheme {
         ),
       ),
 
-      // Input fields
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: colorScheme.surface,
@@ -139,7 +137,7 @@ class AppTheme {
         ),
       ),
 
-      // Filled Buttons
+    
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 48),
@@ -151,7 +149,7 @@ class AppTheme {
         ),
       ),
 
-      // Outlined Buttons
+    
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
@@ -163,7 +161,6 @@ class AppTheme {
         ),
       ),
 
-      // SnackBar
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: colorScheme.inverseSurface,
@@ -173,14 +170,13 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
 
-      // Divider
+     
       dividerTheme: DividerThemeData(
         color: colorScheme.outlineVariant,
         thickness: 1,
         space: 24,
       ),
 
-      // Progress indicators
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colorScheme.primary,
       ),

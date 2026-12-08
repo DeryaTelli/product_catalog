@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/extensions/double_extensions.dart';
+import '../../core/localization/app_strings.dart';
+import '../../core/theme/app_colors.dart';
 import '../../models/product_model.dart';
 
 class ProductDetailInfo extends StatelessWidget {
@@ -17,15 +20,21 @@ class ProductDetailInfo extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+
       children: [
         _buildCategory(context),
 
         const SizedBox(height: 12),
 
+        // Product Title
         Text(
           product.title,
+
           style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            height: 1.3,
+            fontWeight: FontWeight.w800,
+            color: colorScheme.onSurface,
           ),
         ),
 
@@ -37,59 +46,56 @@ class ProductDetailInfo extends StatelessWidget {
 
         _buildStockSection(context),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
 
-        const Divider(),
-
-        const SizedBox(height: 12),
-
-        Text(
-          'Ürün Açıklaması',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+        Divider(
+          color: colorScheme.outlineVariant
+              .withValues(alpha: 0.5),
+          height: 1,
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 24),
 
-        Text(
-          product.description.trim().isEmpty
-              ? 'Bu ürün için açıklama bulunmuyor.'
-              : product.description,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            height: 1.6,
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
+        _buildDescription(context),
       ],
     );
   }
 
+
   Widget _buildCategory(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 12,
-        vertical: 8,
+        vertical: 7,
       ),
+
       decoration: BoxDecoration(
-        color: colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(10),
+        color: isDark
+            ? AppColors.darkProductImage
+            : AppColors.lightProductImage,
+
+        borderRadius: BorderRadius.circular(24),
       ),
+
       child: Text(
         product.category
             .replaceAll('-', ' ')
             .toUpperCase(),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: colorScheme.onSecondaryContainer,
+
+        style: theme.textTheme.labelSmall?.copyWith(
+          fontSize: 11,
+          letterSpacing: 0.8,
           fontWeight: FontWeight.w600,
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
     );
   }
 
+  // Price
   Widget _buildPriceSection(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -98,30 +104,41 @@ class ProductDetailInfo extends StatelessWidget {
       spacing: 12,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
+
       children: [
         Text(
           product.price.toPrice,
+
           style: theme.textTheme.headlineMedium?.copyWith(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
             color: colorScheme.primary,
-            fontWeight: FontWeight.bold,
           ),
         ),
 
         if (product.discountPercentage > 0)
           Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 6,
+              horizontal: 12,
+              vertical: 7,
             ),
+
             decoration: BoxDecoration(
-              color: colorScheme.errorContainer,
-              borderRadius: BorderRadius.circular(8),
+              color: colorScheme.error.withValues(
+                alpha: 0.08,
+              ),
+
+              borderRadius: BorderRadius.circular(20),
             ),
+
             child: Text(
-              '${product.discountPercentage.toPercentage} indirim',
+              AppStrings.productDiscount(
+                product.discountPercentage.toPercentage,
+              ),
+
               style: theme.textTheme.labelMedium?.copyWith(
-                color: colorScheme.onErrorContainer,
-                fontWeight: FontWeight.w600,
+                color: colorScheme.error,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -129,53 +146,109 @@ class ProductDetailInfo extends StatelessWidget {
     );
   }
 
+  // Stock
   Widget _buildStockSection(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final bool isInStock = product.stock > 0;
+    final isInStock = product.stock > 0;
+    final isLowStock = product.stock <= 5;
 
     final Color stockColor;
+    final String stockText;
+    final IconData stockIcon;
 
     if (!isInStock) {
       stockColor = colorScheme.error;
-    } else if (product.stock <= 5) {
-      stockColor = colorScheme.tertiary;
+      stockText = AppStrings.outOfStock;
+      stockIcon = Icons.remove_shopping_cart_outlined;
+    } else if (isLowStock) {
+      stockColor = AppColors.warning(theme.brightness);
+
+      stockText = AppStrings.remainingStock(
+        product.stock,
+      );
+
+      stockIcon = Icons.inventory_2_outlined;
     } else {
-      stockColor = theme.brightness == Brightness.dark
-          ? Colors.greenAccent.shade200
-          : Colors.green.shade800;
+      stockColor = AppColors.success(theme.brightness);
+
+      stockText = AppStrings.availableStock(
+        product.stock,
+      );
+
+      stockIcon = Icons.inventory_2_outlined;
     }
 
-    final String stockText;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 12,
+      ),
 
-    if (!isInStock) {
-      stockText = 'Stokta yok';
-    } else if (product.stock <= 5) {
-      stockText = 'Son ${product.stock} ürün';
-    } else {
-      stockText = 'Stokta ${product.stock} adet';
-    }
+      decoration: BoxDecoration(
+        color: stockColor.withValues(alpha: 0.07),
 
-    return Row(
+        borderRadius: BorderRadius.circular(14),
+
+        border: Border.all(
+          color: stockColor.withValues(alpha: 0.15),
+        ),
+      ),
+
+      child: Row(
+        children: [
+          Icon(
+            stockIcon,
+            color: stockColor,
+            size: 20,
+          ),
+
+          const SizedBox(width: 10),
+
+          Expanded(
+            child: Text(
+              stockText,
+
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: stockColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Description
+  Widget _buildDescription(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+
       children: [
-        Icon(
-          isInStock
-              ? Icons.inventory_2_outlined
-              : Icons.remove_shopping_cart_outlined,
-          color: stockColor,
-          size: 22,
+        Text(
+          AppStrings.productDescription,
+
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
 
-        const SizedBox(width: 8),
+        const SizedBox(height: 12),
 
-        Expanded(
-          child: Text(
-            stockText,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: stockColor,
-              fontWeight: FontWeight.w600,
-            ),
+        Text(
+          product.description.trim().isEmpty
+              ? AppStrings.noProductDescription
+              : product.description,
+
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 15,
+            height: 1.7,
+            color: colorScheme.onSurfaceVariant,
           ),
         ),
       ],

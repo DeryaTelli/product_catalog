@@ -1,23 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/localization/app_strings.dart';
 import '../../core/utils/app_exception.dart';
+
 import '../../viewmodels/favorite_viewmodel.dart';
 import '../../viewmodels/product_detail_viewmodel.dart';
+
 import '../../widgets/common/custom_error.dart';
 import '../../widgets/common/custom_loading.dart';
+
 import '../../widgets/favorites/favorite_button.dart';
+
 import '../../widgets/product_detail/product_detail_content.dart';
 import '../../widgets/product_detail/product_detail_bottom_bar.dart';
+import '../../widgets/product_detail/purchase_result_dialog.dart';
+
 import 'product_detail_actions.dart';
 
 class ProductDetailView extends ConsumerWidget {
+  final int productId;
+
   const ProductDetailView({
     super.key,
     required this.productId,
   });
-
-  final int productId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,18 +65,21 @@ class ProductDetailView extends ConsumerWidget {
         title: const Text(
           AppStrings.productDetail,
         ),
-        centerTitle: true,
+
         actions: [
           FavoriteButton(
             isFavorite: isFavorite,
             onPressed: onToggle,
+            iconSize: 22,
           ),
+
           const SizedBox(width: 8),
         ],
       ),
 
       body: SafeArea(
         bottom: false,
+
         child: productAsync.when(
           loading: () => const CustomLoading(
             message: AppStrings.productDetailLoading,
@@ -77,6 +87,7 @@ class ProductDetailView extends ConsumerWidget {
 
           error: (error, _) => CustomError(
             message: AppException.messageOf(error),
+
             onRetry: () => ref.invalidate(
               productDetailViewModelProvider(productId),
             ),
@@ -91,8 +102,9 @@ class ProductDetailView extends ConsumerWidget {
       bottomNavigationBar: product == null
           ? null
           : ProductDetailBottomBar(
-              isFavorite: isFavorite,
-              onToggle: onToggle,
+              onPurchase: () {
+                PurchaseResultDialog.show(context);
+              },
             ),
     );
   }

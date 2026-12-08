@@ -33,6 +33,14 @@ class ThemeViewModel extends AsyncNotifier<ThemeMode> {
     return repository.getThemeMode();
   }
 
+  // Switch üzerinden tema değiştirme
+  Future<void> setDarkMode(bool isDark) {
+    return setThemeMode(
+      isDark ? ThemeMode.dark : ThemeMode.light,
+    );
+  }
+
+  // Tema kaydetme
   Future<void> setThemeMode(
     ThemeMode themeMode,
   ) async {
@@ -41,9 +49,13 @@ class ThemeViewModel extends AsyncNotifier<ThemeMode> {
       return;
     }
 
+    final normalizedMode = themeMode == ThemeMode.dark
+        ? ThemeMode.dark
+        : ThemeMode.light;
+
     final currentTheme = state.asData?.value;
 
-    if (currentTheme == themeMode) {
+    if (currentTheme == normalizedMode) {
       return;
     }
 
@@ -59,12 +71,12 @@ class ThemeViewModel extends AsyncNotifier<ThemeMode> {
 
     try {
       await repository.saveThemeMode(
-        themeMode,
+        normalizedMode,
       );
 
       if (!ref.mounted) return;
 
-      state = AsyncData(themeMode);
+      state = AsyncData(normalizedMode);
     } finally {
       if (ref.mounted) {
         updatingNotifier.setUpdating(false);

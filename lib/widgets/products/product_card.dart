@@ -115,7 +115,7 @@ class ProductCard extends StatelessWidget {
     );
   }
 
-  // Product Information
+  
   Widget _buildProductInfo(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -128,7 +128,6 @@ class ProductCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          // Category
           Text(
             product.category
                 .replaceAll('-', ' ')
@@ -150,7 +149,6 @@ class ProductCard extends StatelessWidget {
 
           const SizedBox(height: 4),
 
-          // Product Title
           Text(
             product.title,
 
@@ -167,7 +165,7 @@ class ProductCard extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          // Product Price
+          
           Text(
             '\$${product.price.toStringAsFixed(2)}',
 

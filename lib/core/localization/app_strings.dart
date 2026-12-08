@@ -11,6 +11,7 @@ class AppStrings {
   static const String loading = 'Yükleniyor...';
 
   static const String errorTitle = 'Bir hata oluştu';
+  static const String operationFailed = 'İşlem Başarısız';
 
   static const String retry = 'Tekrar dene';
 
@@ -115,4 +116,29 @@ class AppStrings {
   static const String invalidProductId = 'Geçersiz ürün numarası.';
 
   static const String backToProducts = 'Ürünlere dön';
+  // Purchase
+  static const String buyNow = 'Satın Al';
+
+  static const String purchaseFailed = operationFailed;
+
+  static const String purchaseUnavailable =
+      'Satın alma özelliği henüz aktif değil. '
+      'Bu özellik uygulamanın sonraki sürümlerinde '
+      'kullanıma sunulacaktır.';
+
+  static const String confirm = 'Tamam';
+
+  static const String noProductDescription =
+      'Bu ürün için açıklama bulunmuyor.';
+
+  static String remainingStock(int stock) => 'Son $stock ürün';
+
+  static String availableStock(int stock) => 'Stokta $stock adet';
+
+  static String productDiscount(String percentage) => '$percentage indirim';
+  // Favorite Result Dialog
+  static const String favoriteRemovedTitle = 'Favorilerden Çıkarıldı';
+
+  static const String favoriteRemovedDescription =
+      'Ürün favoriler listenizden başarıyla çıkarıldı.';
 }
