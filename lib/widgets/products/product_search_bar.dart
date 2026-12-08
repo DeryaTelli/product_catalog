@@ -5,6 +5,8 @@ class ProductSearchBar extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
 
+  static const Color primarySeed = Color(0xFFFE8800);
+
   const ProductSearchBar({
     super.key,
     required this.controller,
@@ -20,9 +22,18 @@ class ProductSearchBar extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       textInputAction: TextInputAction.search,
+      cursorColor: primarySeed,
+
       decoration: InputDecoration(
         hintText: 'Ürün ara...',
         prefixIcon: const Icon(Icons.search_rounded),
+
+        prefixIconColor: WidgetStateColor.resolveWith((states) {
+          if (states.contains(WidgetState.focused)) {
+            return primarySeed;
+          }
+          return colorScheme.onSurfaceVariant;
+        }),
 
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
@@ -54,17 +65,12 @@ class ProductSearchBar extends StatelessWidget {
 
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: colorScheme.outlineVariant,
-          ),
+          borderSide: BorderSide(color: colorScheme.outlineVariant),
         ),
 
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: colorScheme.primary,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: primarySeed, width: 2.0),
         ),
       ),
     );

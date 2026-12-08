@@ -21,24 +21,9 @@ class ProductListHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: 4),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            16, 8, 16, 0,
-          ),
-          child: Text(
-            'Beğendiğin ürünleri keşfet.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: ProductSearchBar(
             controller: controller,
             onChanged: onSearchChanged,

@@ -63,13 +63,7 @@ class _ProductListViewState extends ConsumerState<ProductListView> {
         favoritesAsync.asData != null && !isUpdatingFavorite;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Ürünler',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: const Text('Ürünler')),
 
       body: SafeArea(
         bottom: false,

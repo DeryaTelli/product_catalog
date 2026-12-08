@@ -1,23 +1,21 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
 class AppTheme {
   AppTheme._();
 
-  static final ThemeData lightTheme =
-      _buildTheme(Brightness.light);
+  static final ThemeData lightTheme = _buildTheme(Brightness.light);
 
-  static final ThemeData darkTheme =
-      _buildTheme(Brightness.dark);
+  static final ThemeData darkTheme = _buildTheme(Brightness.dark);
 
-  static ThemeData _buildTheme(
-    Brightness brightness,
-  ) {
+  static ThemeData _buildTheme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
 
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primarySeed,
+      primary: AppColors.primarySeed,
       brightness: brightness,
     );
 
@@ -27,9 +25,7 @@ class AppTheme {
       colorScheme: colorScheme,
     );
 
-    final textTheme = AppTextStyles.build(
-      baseTheme.textTheme,
-    );
+    final textTheme = AppTextStyles.build(baseTheme.textTheme);
 
     return baseTheme.copyWith(
       textTheme: textTheme,
@@ -39,21 +35,36 @@ class AppTheme {
           : AppColors.lightBackground,
 
       // AppBar
-      appBarTheme: AppBarTheme(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        backgroundColor: isDark
-            ? AppColors.darkBackground
-            : AppColors.lightBackground,
-        foregroundColor: colorScheme.onSurface,
+      appBarTheme: AppBarThemeData(
+        backgroundColor: AppColors.appBarBackground(brightness),
+
+        foregroundColor: colorScheme.primary,
+
+        centerTitle: true,
+
+        elevation: 3,
+
+        scrolledUnderElevation: 3,
+
+        shadowColor: AppColors.appBarShadow(brightness),
+
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: textTheme.titleLarge?.copyWith(
-          color: colorScheme.onSurface,
-          fontWeight: FontWeight.w700,
-        ),
+
+        titleTextStyle: CustomTextStyles.orelegaOne32Primary,
+
+        iconTheme: IconThemeData(color: colorScheme.primary, size: 24),
+
+        actionsIconTheme: IconThemeData(color: colorScheme.primary, size: 24),
       ),
 
+      // Custom Back Button
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (context) => Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: colorScheme.primary,
+          size: 20,
+        ),
+      ),
       // Navigation Bar
       navigationBarTheme: NavigationBarThemeData(
         height: 72,
@@ -61,39 +72,27 @@ class AppTheme {
         backgroundColor: colorScheme.surface,
         indicatorColor: colorScheme.secondaryContainer,
 
-        labelTextStyle:
-            WidgetStateProperty.resolveWith<TextStyle?>(
-          (states) {
-            final selected = states.contains(
-              WidgetState.selected,
-            );
+        labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>((states) {
+          final selected = states.contains(WidgetState.selected);
 
-            return textTheme.labelMedium?.copyWith(
-              color: selected
-                  ? colorScheme.onSurface
-                  : colorScheme.onSurfaceVariant,
-              fontWeight: selected
-                  ? FontWeight.w600
-                  : FontWeight.w400,
-            );
-          },
-        ),
+          return textTheme.labelMedium?.copyWith(
+            color: selected
+                ? colorScheme.onSurface
+                : colorScheme.onSurfaceVariant,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          );
+        }),
 
-        iconTheme:
-            WidgetStateProperty.resolveWith<IconThemeData?>(
-          (states) {
-            final selected = states.contains(
-              WidgetState.selected,
-            );
+        iconTheme: WidgetStateProperty.resolveWith<IconThemeData?>((states) {
+          final selected = states.contains(WidgetState.selected);
 
-            return IconThemeData(
-              size: 24,
-              color: selected
-                  ? colorScheme.onSecondaryContainer
-                  : colorScheme.onSurfaceVariant,
-            );
-          },
-        ),
+          return IconThemeData(
+            size: 24,
+            color: selected
+                ? colorScheme.onSecondaryContainer
+                : colorScheme.onSurfaceVariant,
+          );
+        }),
       ),
 
       // Cards
@@ -104,9 +103,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: colorScheme.outlineVariant,
-          ),
+          side: BorderSide(color: colorScheme.outlineVariant),
         ),
       ),
 
@@ -124,30 +121,21 @@ class AppTheme {
           color: colorScheme.onSurfaceVariant,
         ),
 
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
 
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: colorScheme.outlineVariant,
-          ),
+          borderSide: BorderSide(color: colorScheme.outlineVariant),
         ),
 
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: colorScheme.primary,
-            width: 1.5,
-          ),
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
         ),
 
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: colorScheme.error,
-          ),
+          borderSide: BorderSide(color: colorScheme.error),
         ),
       ),
 
@@ -155,10 +143,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 48),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 12,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -170,9 +155,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
-          side: BorderSide(
-            color: colorScheme.outline,
-          ),
+          side: BorderSide(color: colorScheme.outline),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -187,9 +170,7 @@ class AppTheme {
         contentTextStyle: textTheme.bodyMedium?.copyWith(
           color: colorScheme.onInverseSurface,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
 
       // Divider
@@ -200,8 +181,7 @@ class AppTheme {
       ),
 
       // Progress indicators
-      progressIndicatorTheme:
-          ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colorScheme.primary,
       ),
     );

@@ -1,12 +1,15 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
+
 import '../../models/category_model.dart';
 
 class CategoryFilter extends StatelessWidget {
   final List<CategoryModel> categories;
-
   final String? selectedCategory;
-
   final ValueChanged<String?> onCategorySelected;
+
+  static const Color primarySeed = Color(0xFFFE8800);
 
   const CategoryFilter({
     super.key,
@@ -17,77 +20,114 @@ class CategoryFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return SizedBox(
-      height: 56,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
 
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-        ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
 
-        itemCount: categories.length + 1,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
 
-        separatorBuilder: (context, index) {
-          return const SizedBox(width: 8);
-        },
+          child: Container(
+            height: 52,
+            padding: const EdgeInsets.all(5),
 
-        itemBuilder: (context, index) {
-          final isAllCategory = index == 0;
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(32),
 
-          final category = isAllCategory
-              ? null
-              : categories[index - 1];
+              color: isDark ? const Color(0xB32C2C2E) : const Color(0xB3E5E5EA),
 
-          final slug = category?.slug;
-
-          final label = category?.name ?? 'Tümü';
-
-          final isSelected =
-              selectedCategory == slug;
-
-          return Center(
-            child: ChoiceChip(
-              label: Text(label),
-
-              selected: isSelected,
-
-              showCheckmark: false,
-
-              selectedColor:
-                  colorScheme.primaryContainer,
-
-              backgroundColor: colorScheme.surface,
-
-              side: BorderSide(
-                color: isSelected
-                    ? colorScheme.primary
-                    : colorScheme.outlineVariant,
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withAlpha(30)
+                    : Colors.white.withAlpha(160),
+                width: 1,
               ),
+            ),
 
-              labelStyle: TextStyle(
-                fontWeight: isSelected
-                    ? FontWeight.w600
-                    : FontWeight.normal,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
 
-                color: isSelected
-                    ? colorScheme.onPrimaryContainer
-                    : colorScheme.onSurface,
-              ),
+              physics: const BouncingScrollPhysics(),
 
-              shape: RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(24),
-              ),
+              padding: EdgeInsets.zero,
 
-              onSelected: (_) {
-                onCategorySelected(slug);
+              itemCount: categories.length + 1,
+
+              separatorBuilder: (context, index) {
+                return const SizedBox(width: 4);
+              },
+
+              itemBuilder: (context, index) {
+                final isAllCategory = index == 0;
+
+                final category = isAllCategory ? null : categories[index - 1];
+
+                final slug = category?.slug;
+                final label = category?.name ?? 'Tümü';
+
+                final isSelected = selectedCategory == slug;
+
+                return Semantics(
+                  selected: isSelected,
+                  button: true,
+
+                  child: Material(
+                    color: Colors.transparent,
+
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(28),
+
+                      onTap: () {
+                        onCategorySelected(slug);
+                      },
+
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+
+                        alignment: Alignment.center,
+
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+
+                          color: isSelected
+                              ? isDark
+                                    ? Colors.white.withAlpha(45)
+                                    : Colors.white.withAlpha(220)
+                              : Colors.transparent,
+                        ),
+
+                        child: Text(
+                          label,
+
+                          style: TextStyle(
+                            fontSize: 14,
+
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+
+                            color: isSelected
+                                ? primarySeed
+                                : isDark
+                                ? Colors.white70
+                                : const Color(0xFF3C3C43),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
               },
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
